@@ -1,0 +1,1 @@
+package com.example.principal.payment.integration; public record ProcessorPaymentRequest(String processorRequestId,String fromAccountId,String toAccountId,String amount,String currency){}

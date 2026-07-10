@@ -1,0 +1,1 @@
+package com.example.principal.payment.domain; public enum PaymentStatus { INITIATED, PROCESSING, COMPLETED, FAILED, PENDING_RECONCILIATION }

@@ -1,0 +1,1 @@
+package com.example.principal.core.api; public record ProcessorResponse(String processorReference,String status){}

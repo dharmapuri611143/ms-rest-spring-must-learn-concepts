@@ -1,0 +1,10 @@
+server: { port: 8080 }
+spring:
+  application: { name: api-gateway-service }
+  cloud:
+    gateway:
+      routes:
+        - id: payment-service
+          uri: http://payment-service:8081
+          predicates: [ Path=/api/v1/payments/** ]
+management: { endpoints: { web: { exposure: { include: health,info,metrics,prometheus } } }, metrics: { tags: { application: api-gateway-service } } }

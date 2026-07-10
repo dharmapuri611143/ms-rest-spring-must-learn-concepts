@@ -1,0 +1,1 @@
+package com.example.principal.payment.idempotency; public enum IdempotencyDecision { PROCEED, PROCESSING, REPLAY_RESPONSE, CONFLICT }

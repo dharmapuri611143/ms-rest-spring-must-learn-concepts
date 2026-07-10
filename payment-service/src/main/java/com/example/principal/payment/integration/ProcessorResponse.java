@@ -1,0 +1,1 @@
+package com.example.principal.payment.integration; public record ProcessorResponse(String processorReference,String status){}
