@@ -1,22 +1,48 @@
 pipeline:
-  name: principal-integration-reference
-  identifier: principal_integration_reference
+  name: principal-webflux-reference-service
+  identifier: principal_webflux_reference_service
+  projectIdentifier: principal
+  orgIdentifier: default
   stages:
     - stage:
-        name: Build Test Push
+        name: Build Test Image
+        identifier: build_test_image
         type: CI
         spec:
           execution:
             steps:
-              - step: { type: Run, name: Maven Build, spec: { shell: Sh, command: mvn clean test package } }
-              - step: { type: BuildAndPushGAR, name: Build and Push Image, spec: { connectorRef: gcp_connector, host: us-central1-docker.pkg.dev, projectID: PROJECT_ID, imageName: principal/payment-service, tags: ["<+pipeline.sequenceId>"] } }
+              - step:
+                  type: Run
+                  name: Maven Build
+                  identifier: maven_build
+                  spec:
+                    shell: Sh
+                    command: mvn clean test package
+              - step:
+                  type: BuildAndPushDockerRegistry
+                  name: Build Push Image
+                  identifier: build_push_image
+                  spec:
+                    repo: reference/principal-webflux-reference-service
+                    tags:
+                      - <+pipeline.sequenceId>
     - stage:
-        name: Canary Deploy
+        name: Deploy Canary
+        identifier: deploy_canary
         type: Deployment
         spec:
           deploymentType: Kubernetes
           execution:
             steps:
-              - step: { type: K8sCanaryDeploy, name: Canary Deploy }
-              - step: { type: Verify, name: Verify Prometheus Metrics }
-              - step: { type: K8sCanaryDelete, name: Rollback Canary On Failure, when: { stageStatus: Failure } }
+              - step:
+                  type: K8sCanaryDeploy
+                  name: Canary Deploy
+                  identifier: canary_deploy
+              - step:
+                  type: Verify
+                  name: Verify Prometheus Metrics
+                  identifier: verify
+              - step:
+                  type: K8sRollingDeploy
+                  name: Promote Rolling
+                  identifier: promote

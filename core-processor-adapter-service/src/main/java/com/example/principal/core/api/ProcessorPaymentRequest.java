@@ -1,1 +1,0 @@
-package com.example.principal.core.api; public record ProcessorPaymentRequest(String processorRequestId,String fromAccountId,String toAccountId,String amount,String currency){}

@@ -1,0 +1,17 @@
+spring:
+  r2dbc:
+    url: r2dbc:postgresql://postgres:5432/reference
+    username: reference
+    password: reference
+  data:
+    mongodb:
+      uri: mongodb://mongo:27017/reference
+    redis:
+      host: redis
+      port: 6379
+  kafka:
+    bootstrap-servers: kafka:9092
+
+external:
+  processor:
+    base-url: http://app:8080

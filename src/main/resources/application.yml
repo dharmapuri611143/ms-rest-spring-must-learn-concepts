@@ -1,0 +1,103 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: principal-webflux-reference-service
+  r2dbc:
+    url: r2dbc:postgresql://localhost:5432/reference
+    username: reference
+    password: reference
+  sql:
+    init:
+      mode: always
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/reference
+    redis:
+      host: localhost
+      port: 6379
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        enable.idempotence: true
+        acks: all
+    consumer:
+      group-id: reference-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+external:
+  processor:
+    base-url: http://localhost:8080
+    simulation-mode: success
+
+outbox:
+  publisher-delay-ms: 5000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,circuitbreakers,retries,ratelimiters,bulkheads
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      processor:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 20
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        slowCallRateThreshold: 50
+        slowCallDurationThreshold: 2s
+        waitDurationInOpenState: 30s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        registerHealthIndicator: true
+  retry:
+    instances:
+      processor:
+        maxAttempts: 2
+        waitDuration: 200ms
+        enableExponentialBackoff: true
+        exponentialBackoffMultiplier: 2
+        enableRandomizedWait: true
+        randomizedWaitFactor: 0.5
+  timelimiter:
+    instances:
+      processor:
+        timeoutDuration: 2s
+        cancelRunningFuture: true
+  bulkhead:
+    instances:
+      processor:
+        maxConcurrentCalls: 25
+        maxWaitDuration: 0
+  ratelimiter:
+    instances:
+      processor:
+        limitForPeriod: 50
+        limitRefreshPeriod: 1s
+        timeoutDuration: 0
+
+logging:
+  level:
+    root: INFO
+    com.example.reference: DEBUG

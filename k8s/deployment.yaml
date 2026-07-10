@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: principal-webflux-reference-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: principal-webflux-reference-service
+  template:
+    metadata:
+      labels:
+        app: principal-webflux-reference-service
+    spec:
+      containers:
+        - name: app
+          image: image-registry.example.com/reference/principal-webflux-reference-service:1.0.0
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: principal-webflux-reference-config
+            - secretRef:
+                name: principal-webflux-reference-secret
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1024Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: principal-webflux-reference-service
+spec:
+  selector:
+    app: principal-webflux-reference-service
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: principal-webflux-reference-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: principal-webflux-reference-service
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 65
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: principal-webflux-reference-pdb
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: principal-webflux-reference-service

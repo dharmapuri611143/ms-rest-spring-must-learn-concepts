@@ -1,1 +1,0 @@
-package com.example.principal.shared.config; import com.example.principal.shared.correlation.CorrelationWebFilter; import org.springframework.context.annotation.*; @Configuration public class SharedWebConfig { @Bean CorrelationWebFilter correlationWebFilter(){return new CorrelationWebFilter();}}

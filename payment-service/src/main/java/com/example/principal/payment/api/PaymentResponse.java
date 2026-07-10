@@ -1,1 +1,0 @@
-package com.example.principal.payment.api; import java.math.BigDecimal; import java.time.Instant; public record PaymentResponse(String paymentId,String status,BigDecimal amount,String currency,String message,Instant createdAt){}

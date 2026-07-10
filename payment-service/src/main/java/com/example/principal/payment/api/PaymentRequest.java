@@ -1,1 +1,0 @@
-package com.example.principal.payment.api; import jakarta.validation.constraints.*; import java.math.BigDecimal; public record PaymentRequest(@NotBlank String fromAccountId,@NotBlank String toAccountId,@NotNull BigDecimal amount,@NotBlank String currency){}
